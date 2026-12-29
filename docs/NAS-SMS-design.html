@@ -1,0 +1,273 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>基于 SMS over NAS 的定制消息传输 · 协议设计说明</title><style>*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:22px}body{margin:0;background:#eef2f5;color:#142c40;font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",Arial,sans-serif;font-size:16px;line-height:1.68;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+:root{--ink:#102940;--blue:#285ed6;--teal:#007b73;--line:#d7e1e8;--dim:#51677a;--pale:#edf4ff;--sea:#e2f6f1;--gold:#985013;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+a{color:var(--blue);text-decoration:none}svg{width:100%;height:auto;display:block;font-family:inherit}svg text{fill:var(--ink)}svg .light{fill:#50677a;font-size:14px}svg .blue,.blue{color:var(--blue);fill:var(--blue)}svg .teal,.teal{color:var(--teal);fill:var(--teal)}.dim{color:var(--dim)}.gold{color:var(--gold)}
+nav{position:fixed;left:max(12px,calc(50% - 598px));top:30px;width:206px;max-height:94vh;overflow:auto;padding:0 8px 18px}nav a{display:flex;align-items:center;gap:11px;padding:8px 9px;border-radius:7px;color:#405970;font-size:14px}nav a:hover,nav a.on{color:var(--blue);background:white}nav b{font:12px var(--mono);color:#627d92}nav strong{display:block;margin:0 0 16px 8px;font-size:17px;}nav .logo{display:block;margin:0 0 8px 8px}nav .action{margin-top:12px;color:var(--blue);background:#e1ebfd;justify-content:center}main{margin:24px auto 80px;padding-left:218px;max-width:1118px}
+section{width:900px;min-height:1272px;position:relative;background:white;margin:0 auto 26px;padding:44px 58px 34px;box-shadow:0 3px 25px #0f36500d;display:flex;flex-direction:column;break-after:page}section:last-child{break-after:auto}
+header,footer{display:flex;align-items:center;gap:12px;font-size:13px;letter-spacing:.03em;color:var(--dim)}header{border-bottom:1px solid var(--line);padding-bottom:15px;margin-bottom:27px}header b,footer b{font:600 13px var(--mono);letter-spacing:.05em;color:var(--blue)}header .label,footer span:last-child{margin-left:auto}footer{margin-top:auto;padding-top:13px;border-top:1px solid var(--line);font-size:12px}article{padding-bottom:23px}h1,h2,h3,p,figure,ul,ol,pre{margin:0}h1,h2,h3{color:var(--ink);font-weight:700;line-height:1.32}h1{font-size:46px;letter-spacing:-1.7px}h2{font-size:32px;letter-spacing:-.55px}h3{display:flex;align-items:center;gap:10px;font-size:20px;margin:24px 0 10px;break-after:avoid}h3:before{content:"";width:14px;height:4px;border-radius:2px;background:var(--blue);flex:none}.sub{font-size:19px;color:var(--teal);letter-spacing:.05em;margin:5px 0 13px;font-weight:600}.lead{font-size:17px;color:#3e566a;margin:10px 0 20px;line-height:1.75}p+p{margin-top:8px}.eyebrow{color:var(--blue);font:600 13px var(--mono);letter-spacing:.1em;margin:0 0 10px}
+code,.mono,pre,.serial{font-family:var(--mono);letter-spacing:0}code{font-size:.94em;color:#143e69;overflow-wrap:anywhere}pre{padding:16px 20px;background:var(--ink);color:#f3f8ff;border-radius:10px;font-size:15px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2}pre .t{color:#79ead5}pre .s{color:#a3c7ff}pre .c{color:#b5c6d8}.sm,figcaption{font-size:14px;line-height:1.65;color:var(--dim)}figcaption{margin-top:9px}.mark,.note,.warn{padding:15px 18px;border-left:4px solid var(--blue);border-radius:0 7px 7px 0;margin-top:17px;background:#edf4ff;font-size:15px;line-height:1.7}.note{background:#e8f7f2;border-color:#008878}.warn{background:#fff6e8;border-color:#dc932d}.note b{color:#05675f}.warn b{color:var(--gold)}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:15px;line-height:1.55;table-layout:auto}th{font-size:14px;background:#edf2f6;font-weight:600;color:#42596e}td,th{padding:8px 10px;vertical-align:top;border-bottom:1px solid #dce5ec;overflow-wrap:anywhere}td:first-child{font-weight:600;color:var(--ink)}tr{break-inside:avoid}tr:last-child td{border-bottom-color:#c8d5de}table.tight td,table.tight th{padding:5px 8px;font-size:14px}table.first td:first-child{white-space:nowrap}.matrix td,.matrix th{padding:4.5px 7px;font-size:14px}.matrix td:nth-child(2),.matrix td:nth-child(1){white-space:nowrap}.matrix tr:nth-child(even){background:#f8fafc}.matrix td:nth-child(3){white-space:nowrap}.matrix td:last-child{font-family:var(--mono);font-size:13.5px}td .ul,td .dl{font:700 13.5px var(--mono);color:var(--blue)}td .dl{color:var(--teal)}.cols{display:grid;grid-template-columns:1fr 1fr;gap:22px}.cols>*{min-width:0}.cols h3{font-size:18px}.inter{padding:20px;background:#f2f6f9;border-radius:12px}.rail{display:flex;gap:2px;margin:12px 0 9px;border-radius:9px;overflow:hidden}.rail>div{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:11px 3px;line-height:1.6;font-size:13px;min-width:0;background:#e7eef6}.rail b{font:700 18px var(--mono);color:#163752}.rail .b{background:#dfeaff;color:#234eb0}.rail .g{background:#d8f4ed;color:#00665e}.rail .o{background:#fceace;color:#8d4a17}.rail .d{background:#193b58;color:#eef9ff}.rail .d b{color:white}.rail div b{color:inherit}.rail+p{font-size:14px;color:var(--dim)}.rail.short div{padding:7px 3px}.rail.short div b{font-size:16px}.list{list-style:none;padding:0;counter-reset:step}.list li{position:relative;counter-increment:step;padding:9px 0 9px 44px;border-bottom:1px solid var(--line);font-size:15px}.list li:before{content:counter(step,decimal-leading-zero);position:absolute;left:0;top:11px;font:600 15px var(--mono);color:var(--blue)}.signature{background:#102e49;font-family:var(--mono);font-size:17px;color:white;padding:16px 20px;border-radius:9px}.signature span{color:#79e7d6}.tag{font-size:13px;display:inline-block;color:var(--blue);background:var(--pale);padding:1px 7px;border-radius:4px;font-weight:600}.u{color:var(--blue)}.v{color:var(--teal)}.mt{margin-top:14px}.footref{font-size:13px;line-height:1.65;color:var(--dim)}.trace{border-bottom:1px solid var(--line);padding:11px 0;font-size:15px}.trace b{color:#1757bb}.flowline{display:grid;grid-template-columns:100px 1fr;gap:15px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}.flowline strong{color:#1256b3}.hex{font:15px/1.6 var(--mono);word-break:break-all}.badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#567188}.badge i{width:9px;height:9px;border-radius:3px;background:var(--blue)}.badge i.g{background:var(--teal)}.legend{display:flex;gap:20px;align-items:center;margin:8px 0}.ref{font-size:14px}.ref li{padding-left:3px}.ref a{text-decoration:underline;text-underline-offset:3px}ul{padding-left:21px}.btns{display:flex;gap:7px;flex-wrap:wrap}button{font:inherit;font-size:14px;cursor:pointer;padding:7px 13px;border:1px solid #cad8e2;color:var(--ink);background:white;border-radius:6px}button[aria-pressed=true],button:hover{background:#2355c5;border-color:#2355c5;color:white}.lab{background:#f1f6fa;border-radius:10px;padding:16px;margin-top:15px}.lab pre{font-size:13px;line-height:1.5;max-height:310px;overflow:auto}.lab output{display:block;margin:10px 0;font-size:14px}.nowrap{white-space:nowrap}
+@media screen and (max-width:1150px){nav{display:none}main{padding:0;margin:12px auto;max-width:900px}section{max-width:100%}}@media screen and (max-width:850px){html{scroll-padding-top:0}main{margin:0}body{font-size:15px}section{width:100%;min-height:auto;padding:26px 5% 23px;margin:0 0 11px}h1{font-size:34px}h2{font-size:27px}h3{font-size:18px}header{margin-bottom:20px}header .label{font-size:11px}.cols{grid-template-columns:1fr;gap:6px}.rail{overflow-x:auto}.rail div{min-width:84px}.rail div b{font-size:15px}.scroll,figure{overflow-x:auto}figure svg{min-width:660px}table{min-width:650px}.lead{font-size:16px}pre,.signature{font-size:13px;overflow-wrap:anywhere}footer,header{font-size:11px;gap:7px}footer span:nth-child(2){max-width:67%}.flowline{grid-template-columns:80px 1fr}.legend{flex-wrap:wrap;gap:8px}}
+@page{size:900px 1273px;margin:0}
+@media print{html,body{background:white;scroll-padding:0}nav,.screen{display:none!important}main{padding:0;margin:0;width:900px}section{margin:0;box-shadow:none;height:auto;min-height:1272px}a{color:#214873}*{-webkit-print-color-adjust:exact}header,footer{flex-shrink:0}}td:first-child{white-space:normal!important}.first td:first-child{min-width:115px}.scroll{overflow-x:auto}section{min-height:auto}article{padding-bottom:35px} @media print{section{min-height:1200px}}h1{font-size:37px;letter-spacing:-.7px}h3{font-size:19px} .eyebrow{text-transform:uppercase}figcaption{margin:10px 0 14px} .first td:first-child{min-width:116px} h2{font-size:31px}@media screen and (max-width:750px){h1{font-size:29px} .eyebrow{font-size:11px}}@media print{section{break-before:page;min-height:0}section:first-child{break-before:auto}figure,figcaption,.warn,.note,.mark{break-inside:avoid}figure{break-after:avoid}header{margin-bottom:16px}article{padding-bottom:16px} h3{margin:16px 0 8px}body{font-size:15px}.lead{font-size:16px;margin-bottom:14px}td,th{font-size:14px;padding:7px 9px}}details{border-bottom:1px solid var(--line);padding:9px 0}summary{cursor:pointer;font-size:15px;color:var(--blue)}details pre{margin:10px 0;font-size:14px}#app-a table,#app-a3 table{table-layout:fixed}#app-a th:first-child{width:15%}#app-a3 th:nth-child(2){width:34%}#app-a3 th:first-child{width:20%}#app-a3 th:last-child{width:22%}nav .app{border-top:1px solid #c9d5e1;margin-top:12px;padding-top:12px} @media print{details{break-inside:avoid}}</style><body><nav><strong>SMS over NAS</strong><a href="#p1"><b>01</b>范围与接口</a><a href="#p2"><b>02</b>协议分层与封装</a><a href="#p3"><b>03</b>编码与分片</a><a href="#p4"><b>04</b>上行处理</a><a href="#p5"><b>05</b>接收端重组</a><a href="#p6"><b>06</b>下行与确认</a><a href="#p7"><b>07</b>限制与异常</a><a class="app" href="#app-a"><b>A</b>ACN 消息样例</a><a href="#app-a3"><b>A.3</b>编码与分片示例</a></nav><main><section id="p1"><header><b>SMS OVER NAS</b><span>协议设计说明</span><span class="label">第 1 节　范围与接口</span></header><article><div class="eyebrow">01　/　Scope and interface</div><h1>基于 SMS over NAS 的定制消息传输</h1><p class="lead">本文规定定制消息在短消息业务（SMS）和非接入层（NAS）上的传输方式。发送端将一条完整消息编码为一个或多个分片，每个分片由一条二进制短信承载。接收端重组并解码全部分片后，向上层交付完整消息。</p>
+<div class="note" style="margin:0 0 20px"><b>分片识别规则</b>　目的端口选择接收程序。网侧用 <code>（订户上下文，MID）</code> 定位同一条消息，用 <code>Index</code> 定位消息内的分片，用 <code>Count</code> 判断是否收齐。序号从 0 开始，<code>Index = 1，Count = 3</code> 表示第 2 片，共 3 片。</div><figure><svg viewBox="0 0 784 367" xmlns="http://www.w3.org/2000/svg" role="img"><defs><marker id="ar3670" viewBox="0 0 8 8" markerWidth="7" markerHeight="7" refX="7" refY="4" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="#285ed6"/></marker><marker id="ar3671" viewBox="0 0 8 8" markerWidth="7" markerHeight="7" refX="7" refY="4" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="#007b73"/></marker><marker id="ar3672" viewBox="0 0 8 8" markerWidth="7" markerHeight="7" refX="7" refY="4" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="#8295a6"/></marker></defs><rect x="0" y="0" rx="16" width="784" height="367" fill="#f2f6fa"/>
+<text x="29" y="38" font-weight="bold">发送侧</text><text x="392" y="38" text-anchor="middle" font-weight="bold">标准 SMS over NAS</text><text x="755" y="38" text-anchor="end" font-weight="bold">接收侧</text>
+<path d="M231 20V347M553 20V347" stroke="#c4d3e0" stroke-dasharray="4 5"/>
+<rect x="24" y="131" width="151" height="104" rx="10" fill="#143450"/><rect x="609" y="131" width="151" height="104" rx="10" fill="#143450"/>
+<path d="M175 183C225 183 212 99 266 99" fill="none" stroke="#285ed6" stroke-width="2" marker-end="url(#ar3670)"/><path d="M518 99C572 99 559 183 609 183" fill="none" stroke="#007b73" stroke-width="2" marker-end="url(#ar3671)"/>
+<rect x="272" y="73" width="240" height="52" rx="9" fill="#d9e6fc"/>
+<text x="299" y="104" text-anchor="middle" font-size="13" class="blue">NAS</text>
+<rect x="326" y="80" width="178" height="38" rx="6" fill="#fbfdff"/>
+<text x="353" y="104" text-anchor="middle" font-size="13">SMS</text>
+<rect x="381" y="86" width="114" height="26" rx="4" fill="#bceade"/>
+<text x="438" y="104" text-anchor="middle" font-size="13" class="teal">分片 A</text><path d="M175 183C225 183 212 183 266 183" fill="none" stroke="#285ed6" stroke-width="2" marker-end="url(#ar3670)"/><path d="M518 183C572 183 559 183 609 183" fill="none" stroke="#007b73" stroke-width="2" marker-end="url(#ar3671)"/>
+<rect x="272" y="157" width="240" height="52" rx="9" fill="#d9e6fc"/>
+<text x="299" y="188" text-anchor="middle" font-size="13" class="blue">NAS</text>
+<rect x="326" y="164" width="178" height="38" rx="6" fill="#fbfdff"/>
+<text x="353" y="188" text-anchor="middle" font-size="13">SMS</text>
+<rect x="381" y="170" width="114" height="26" rx="4" fill="#bceade"/>
+<text x="438" y="188" text-anchor="middle" font-size="13" class="teal">分片 B</text><path d="M175 183C225 183 212 267 266 267" fill="none" stroke="#285ed6" stroke-width="2" marker-end="url(#ar3670)"/><path d="M518 267C572 267 559 183 609 183" fill="none" stroke="#007b73" stroke-width="2" marker-end="url(#ar3671)"/>
+<rect x="272" y="241" width="240" height="52" rx="9" fill="#d9e6fc"/>
+<text x="299" y="272" text-anchor="middle" font-size="13" class="blue">NAS</text>
+<rect x="326" y="248" width="178" height="38" rx="6" fill="#fbfdff"/>
+<text x="353" y="272" text-anchor="middle" font-size="13">SMS</text>
+<rect x="381" y="254" width="62" height="26" rx="4" fill="#bceade"/>
+<text x="412" y="272" text-anchor="middle" font-size="13" class="teal">分片 C</text>
+<text x="100" y="171" style="fill:white" font-weight="bold" text-anchor="middle">完整消息</text><text x="100" y="204" style="fill:#83e4cb" text-anchor="middle" class="mono">A · B · C</text><text x="684" y="171" style="fill:white" font-weight="bold" text-anchor="middle">还原的消息</text><text x="684" y="204" style="fill:#83e4cb" text-anchor="middle" class="mono">A · B · C</text>
+<text x="112" y="333" text-anchor="middle" class="blue">编码与分片</text><text x="392" y="333" text-anchor="middle" class="light">每个分片独立封装和确认</text><text x="673" y="333" text-anchor="middle" class="teal">拆包与重组</text></svg></figure>
+<figcaption>图 1　端到端传输模型。图示省略可选的压缩过程。A、B、C 表示同一字节流的三个连续区间。</figcaption>
+<h3>1.1　接口契约</h3>
+<div class="signature">exchange(<span>request: bytes</span>) → <span>response: bytes</span></div>
+<p class="sm mt">上述签名描述逻辑接口。调用方提交完整的内层协议数据单元（PDU）。接口返回与请求关联的完整响应，或报告传输失败、等待超时。接口不向调用方交付部分响应。</p>
+<h3>1.2　职责划分</h3>
+<div class="scroll"><table class="first"><thead><tr><th>组件</th><th>输入</th><th>输出与职责</th></tr></thead><tbody><tr><td>消息传输层</td><td>完整内层 PDU</td><td>选择编码方式，执行分片、重组和请求关联。</td></tr><tr><td>短信适配层</td><td>单个分片</td><td>生成带端口信息的二进制短信，处理短信信令。</td></tr><tr><td>信令路由功能（SRF）</td><td>外层 NAS PDU</td><td>执行 NAS 安全处理，并按载荷类型路由短信。</td></tr><tr><td>网侧桥接模块</td><td>短信容器与订户上下文</td><td>解析短信、重组消息、分发完整 PDU，并封装下行响应。</td></tr></tbody></table></div>
+<div class="note"><b>规范用语</b>　“必须”和“不得”表示互操作要求，“建议”表示推荐行为，“可”表示可选行为。文中明确标注的实现参数仅适用于当前版本。正文规定传输机制，<a href="#app-a">附录 A</a> 提供 ACN 消息样例。</div></article><footer><b>SMS OVER NAS</b><span>定制消息传输　 /　 中文版</span><span>01　/　07</span></footer></section><section id="p2"><header><b>SMS OVER NAS</b><span>协议设计说明</span><span class="label">第 2 节　协议分层与封装</span></header><article><div class="eyebrow">02　/　Protocol encapsulation</div><h2>协议分层与封装</h2><p class="lead">内层 PDU 是传输层的输入。外层 NAS PDU 承载单个短信信令单元。两个 PDU 的长度字段和处理边界相互独立。</p>
+<figure><svg viewBox="0 0 784 363" xmlns="http://www.w3.org/2000/svg" role="img"><defs><marker id="ar3630" viewBox="0 0 8 8" markerWidth="7" markerHeight="7" refX="7" refY="4" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="#285ed6"/></marker><marker id="ar3631" viewBox="0 0 8 8" markerWidth="7" markerHeight="7" refX="7" refY="4" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="#007b73"/></marker><marker id="ar3632" viewBox="0 0 8 8" markerWidth="7" markerHeight="7" refX="7" refY="4" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="#8295a6"/></marker></defs><rect x="0" y="0" width="784" height="360" rx="11" fill="#e6efff"/><text x="18" y="30" font-weight="bold" font-size="16">NAS 传输容器</text><text x="766" y="30" text-anchor="end" font-size="14">方向、载荷类别、容器长度</text><rect x="17" y="48" width="750" height="312" rx="11" fill="#d8e7ff"/><text x="35" y="78" font-weight="bold" font-size="16">短信连接层  ·  CP</text><text x="749" y="78" text-anchor="end" font-size="14">短信信令事务</text><rect x="34" y="96" width="716" height="264" rx="11" fill="#c6dbfd"/><text x="52" y="126" font-weight="bold" font-size="16">短信中继层  ·  RP</text><text x="732" y="126" text-anchor="end" font-size="14">单片投递与结果关联</text><rect x="51" y="144" width="682" height="216" rx="11" fill="#b5d2f7"/><text x="69" y="174" font-weight="bold" font-size="16">短信传输单元  ·  TPDU</text><text x="715" y="174" text-anchor="end" font-size="14">地址、二进制编码、用户数据长度</text><rect x="68" y="192" width="648" height="168" rx="11" fill="#d8f4eb"/><text x="86" y="222" font-weight="bold" font-size="16">短信用户数据  ·  TP-UD</text><text x="698" y="222" text-anchor="end" font-size="14">承载当前分片</text><rect x="88" y="248" width="134" height="62" rx="7" fill="white"/><rect x="229" y="248" width="170" height="62" rx="7" fill="white"/><rect x="406" y="248" width="290" height="62" rx="7" fill="#007b73"/><text x="155" y="285" text-anchor="middle">UDH · 端口寻址</text><text x="314" y="285" text-anchor="middle">自定义分片头</text><text x="551" y="285" text-anchor="middle" style="fill:white">分片载荷</text><text x="392" y="339" class="teal" text-anchor="middle" font-size="14">重组操作仅拼接分片载荷</text></svg></figure>
+<figcaption>图 2　数据传输时的逻辑封装结构。图示采用 NAS 安全处理后的明文视图。纯确认信令可省略数据载荷。</figcaption>
+<h3>2.1　封装顺序</h3>
+<p>发送端将完整内层 PDU 视为连续字节序列。传输层完成编码和分片后，短信适配层为每个分片添加用户数据头（UDH），生成短信传输协议数据单元（TPDU）。</p>
+<p>短信中继层（RP）将 TPDU 封装为中继数据单元。短信连接层（CP）将该数据单元封装为短信信令。NAS 层将短信信令写入载荷容器，并按当前安全上下文执行保护。</p>
+<h3>2.2　解封装边界</h3>
+<div class="scroll"><table class="first"><thead><tr><th>层次</th><th>处理依据</th><th>向下一处理阶段交付的数据</th></tr></thead><tbody><tr><td>NAS</td><td>安全上下文、方向、容器类别与长度</td><td>短信信令和可信订户上下文</td></tr><tr><td>CP / RP</td><td>事务标识、中继引用、各层长度</td><td>数据分支交付 TPDU，确认分支更新发送状态</td></tr><tr><td>TPDU / UDH</td><td>数据编码、用户数据长度、目的端口</td><td>自定义分片头和分片载荷</td></tr><tr><td>消息传输层</td><td>分片元数据、重组状态、编码方式</td><td>通过格式校验的完整内层 PDU</td></tr></tbody></table></div>
+<h3>2.3　短信用户数据头（UDH）</h3>
+<p>短信用户数据头（User Data Header，UDH）位于短信用户数据的起始位置。发送端设置 TP-UDHI 标志，指示接收端先解析 UDH。本协议在 UDH 中放置一个 16 位应用端口寻址信息元素。目的端口选择接收程序，源端口标识发送端的逻辑端口。该机制不建立 TCP 或 UDP 连接。</p>
+<div class="rail "><div style="flex:1" class="b"><b>06</b>头长度</div><div style="flex:1" class="b"><b>05</b>元素类型</div><div style="flex:1" class="b"><b>04</b>元素长度</div><div style="flex:1.65" class="g"><b>3E 82</b>目的端口</div><div style="flex:1.65" class="g"><b>3E 82</b>源端口</div></div>
+<figcaption>图 3　当前实现的 UDH，按发送顺序以十六进制表示。两个端口字段分别占 2 B，均采用网络字节序。</figcaption>
+<div class="scroll"><table class="first"><thead><tr><th>TP-UD 偏移</th><th>字段</th><th>含义</th></tr></thead><tbody><tr><td>0</td><td>UDHL</td><td>后续头部长度为 6 B，不含本字节。因此 UDH 共 7 B。</td></tr><tr><td>1</td><td>IEI</td><td>值 05 表示 16 位应用端口寻址。</td></tr><tr><td>2</td><td>IEDL</td><td>值 04 表示后续信息元素数据占 4 B。</td></tr><tr><td>3–4</td><td>目的端口</td><td>3E 82 对应十进制 16002，接收端据此选择处理程序。</td></tr><tr><td>5–6</td><td>源端口</td><td>本实现同样使用 16002。端口相同不表示分片属于同一条消息。</td></tr></tbody></table></div>
+<div class="mark"><b>解析边界</b>　自定义分片头的起始偏移为 <code>1 + UDHL</code>。本协议只使用上述寻址元素，因此起始偏移为 7。其他短信可以使用不同长度的 UDH。接收接口若已移除 UDH，应从返回数据的首字节解析自定义分片头。</div></article><footer><b>SMS OVER NAS</b><span>定制消息传输　 /　 中文版</span><span>02　/　07</span></footer></section><section id="p3"><header><b>SMS OVER NAS</b><span>协议设计说明</span><span class="label">第 3 节　编码与分片</span></header><article><div class="eyebrow">03　/　Encoding and segmentation</div><h2>编码与分片</h2><p class="lead">发送端对完整内层 PDU 选择一次编码方式，然后切分编码结果。同一条消息的所有分片必须声明相同的编码方式。</p>
+<h3>3.1　短信用户数据布局</h3>
+<div class="rail "><div style="flex:1.6" class="b"><b>7 B</b>端口寻址 UDH</div><div style="flex:1.6" class="d"><b>8 B</b>分片头</div><div style="flex:4.6" class="g"><b>≤ 125 B</b>分片载荷</div></div>
+<p>图 4　短信用户数据（TP-UD）的容量分配。二进制 TP-UD 上限为 140 B。使用 16 位端口寻址时，分片载荷上限为 140 − 7 − 8 = 125 B。外层协议头不占用此容量。</p>
+<h3>3.2　分片头布局</h3>
+<div class="rail "><div style="flex:1.2" class="b"><b>Magic</b>1 B</div><div style="flex:1.25" class="b"><b>Format</b>1 B</div><div style="flex:3.1" class="d"><b>MID</b>4 B</div><div style="flex:1.1" class="g"><b>Index</b>1 B</div><div style="flex:1.1" class="g"><b>Count</b>1 B</div></div>
+<figcaption>图 5　分片头固定为 8 B。两列偏移均从 0 开始。第一列从短信用户数据起算，第二列从移除 UDH 后的分片头起算。</figcaption>
+<div class="scroll"><table class="first"><thead><tr><th>TP-UD 偏移</th><th>头内偏移</th><th>字段</th><th>定义</th></tr></thead><tbody><tr><td>7</td><td>0</td><td>Magic</td><td>固定格式标记，标识本协议。</td></tr><tr><td>8</td><td>1</td><td>Format</td><td>声明分片格式和整条消息使用的压缩方式。</td></tr><tr><td>9–12</td><td>2–5</td><td>MID</td><td>消息标识。发送端为新请求生成一个 32 位随机值，按大端序写入该消息的每个分片。</td></tr><tr><td>13</td><td>6</td><td>Index</td><td>分片序号。第一片为 0，第 k 片为 k−1。</td></tr><tr><td>14</td><td>7</td><td>Count</td><td>分片总数。每个分片均携带相同的总数。</td></tr><tr><td>15 起</td><td>8 起</td><td>Payload</td><td>该片承载的字节区间，不属于 8 B 分片头。</td></tr></tbody></table></div>
+<p class="sm mt">同一订户的不同消息可使用相同端口和相同分片序号。接收端先按 MID 区分消息，再按 Index 写入槽位。Count 是一致性约束，不作为区分不同消息的键。</p><h3>3.3　编码选择</h3>
+<p>发送端以原始字节序列为基准。消息超过单片容量时，发送端可计算 zlib 压缩结果。仅当接收端支持同一预置字典时，发送端才可选用字典压缩。当前实现仅在压缩能减少短信数量时启用压缩。</p>
+<div class="scroll"><table class="first"><thead><tr><th>编码方式</th><th>编码长度</th><th>分片载荷长度</th><th>短信数量</th></tr></thead><tbody><tr><td>原始字节序列</td><td>267 B</td><td>125 B、125 B、17 B</td><td>3</td></tr><tr><td>zlib 压缩</td><td>232 B</td><td>125 B、107 B</td><td>2</td></tr><tr><td>zlib 预置字典压缩</td><td>107 B</td><td>107 B</td><td>1</td></tr></tbody></table></div>
+<p class="sm mt">表 1　同一输入的编码示例。实际压缩率取决于消息内容及字典匹配程度。</p>
+<h3>3.4　分片规则</h3>
+<pre>L = 编码后的字节数       N = ⌈L / 125⌉
+分片 i 的字节区间为 <span class="t">[125 × i, min(125 × (i + 1), L))</span></pre>
+<p class="mt">序号 i 满足 0 ≤ i &lt; N。非末片必须包含 125 B 载荷。末片包含 1 至 125 B 载荷，无需填充。当前实现最多支持 255 片，编码前后的长度均不得超过 31,875 B。</p></article><footer><b>SMS OVER NAS</b><span>定制消息传输　 /　 中文版</span><span>03　/　07</span></footer></section><section id="p4"><header><b>SMS OVER NAS</b><span>协议设计说明</span><span class="label">第 4 节　上行处理</span></header><article><div class="eyebrow">04　/　Uplink processing</div><h2>上行接收与分发</h2><p class="lead">SRF 根据外层 NAS 载荷类型选择短信处理路径。网侧桥接模块根据目的端口选择分片处理程序。消息处理程序仅接收完整的内层 PDU。</p>
+<figure><svg viewBox="0 0 784 507" xmlns="http://www.w3.org/2000/svg" role="img"><defs><marker id="ar5070" viewBox="0 0 8 8" markerWidth="7" markerHeight="7" refX="7" refY="4" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="#285ed6"/></marker><marker id="ar5071" viewBox="0 0 8 8" markerWidth="7" markerHeight="7" refX="7" refY="4" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="#007b73"/></marker><marker id="ar5072" viewBox="0 0 8 8" markerWidth="7" markerHeight="7" refX="7" refY="4" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="#8295a6"/></marker></defs><path d="M73 42V501" stroke="#bdceda" stroke-dasharray="5 4"/><rect x="1" y="2" rx="8" width="144" height="40" fill="#e9f1f7"/><text text-anchor="middle" x="73" y="28" font-size="16" font-weight="bold">发送端</text><path d="M285.66666666666663 42V501" stroke="#bdceda" stroke-dasharray="5 4"/><rect x="213.66666666666663" y="2" rx="8" width="144" height="40" fill="#e9f1f7"/><text text-anchor="middle" x="285.66666666666663" y="28" font-size="16" font-weight="bold">SRF</text><path d="M498.3333333333333 42V501" stroke="#bdceda" stroke-dasharray="5 4"/><rect x="426.3333333333333" y="2" rx="8" width="144" height="40" fill="#e9f1f7"/><text text-anchor="middle" x="498.3333333333333" y="28" font-size="16" font-weight="bold">网侧桥接模块</text><path d="M711 42V501" stroke="#bdceda" stroke-dasharray="5 4"/><rect x="639" y="2" rx="8" width="144" height="40" fill="#e9f1f7"/><text text-anchor="middle" x="711" y="28" font-size="16" font-weight="bold">消息处理程序</text><path d="M73 84 H285.66666666666663" stroke="#285ed6" stroke-width="2" marker-end="url(#ar5070)"/><text text-anchor="middle" style="paint-order:stroke;stroke:white;stroke-width:5px" x="179.33333333333331" y="76" font-size="14" class="blue">上行 NAS 传输</text><path d="M285.66666666666663 132 H498.3333333333333" stroke="#285ed6" stroke-width="2" marker-end="url(#ar5070)"/><text text-anchor="middle" style="paint-order:stroke;stroke:white;stroke-width:5px" x="392" y="124" font-size="14" class="blue">短信及订户上下文</text><path d="M498.3333333333333 180 H73" stroke="#007b73" stroke-width="2" marker-end="url(#ar5071)"/><text text-anchor="middle" style="paint-order:stroke;stroke:white;stroke-width:5px" x="285.66666666666663" y="172" font-size="14" class="teal">经 SRF 返回 CP 确认</text><path d="M498.3333333333333 228 H73" stroke="#007b73" stroke-width="2" marker-end="url(#ar5071)"/><text text-anchor="middle" style="paint-order:stroke;stroke:white;stroke-width:5px" x="285.66666666666663" y="220" font-size="14" class="teal">经 SRF 返回 RP 确认</text><path d="M73 276 H285.66666666666663" stroke="#285ed6" stroke-width="2" marker-end="url(#ar5070)"/><text text-anchor="middle" style="paint-order:stroke;stroke:white;stroke-width:5px" x="179.33333333333331" y="268" font-size="14" class="blue">后续分片</text><path d="M285.66666666666663 324 H498.3333333333333" stroke="#285ed6" stroke-width="2" marker-end="url(#ar5070)"/><text text-anchor="middle" style="paint-order:stroke;stroke:white;stroke-width:5px" x="392" y="316" font-size="14" class="blue">逐片转交</text><path d="M498.3333333333333 372 H711" stroke="#285ed6" stroke-width="2" marker-end="url(#ar5070)"/><text text-anchor="middle" style="paint-order:stroke;stroke:white;stroke-width:5px" x="604.6666666666666" y="364" font-size="14" class="blue">交付完整 PDU</text><path d="M711 420 H498.3333333333333" stroke="#007b73" stroke-width="2" marker-end="url(#ar5071)"/><text text-anchor="middle" style="paint-order:stroke;stroke:white;stroke-width:5px" x="604.6666666666666" y="412" font-size="14" class="teal">返回受理结果</text><path d="M498.3333333333333 468 H73" stroke="#007b73" stroke-width="2" marker-end="url(#ar5071)"/><text text-anchor="middle" style="paint-order:stroke;stroke:white;stroke-width:5px" x="285.66666666666663" y="460" font-size="14" class="teal">经 SRF 返回最终 RP 确认</text></svg></figure>
+<figcaption>图 6　普通上行请求的处理时序。图中仅展开首个非末片的 CP 确认和 RP 确认。图中的最后一次确认对应触发重组的分片。该分片的序号未必最大。</figcaption>
+<h3>4.1　入口校验</h3>
+<ol class="list"><li><b>NAS 安全处理。</b> SRF 使用当前安全上下文校验上行 NAS 消息，并在需要时解密。匹配短信路由后，SRF 将明文容器和订户上下文交给网侧桥接模块。</li><li><b>容器校验。</b> 桥接模块检查调用来源、订户授权、传输方向和容器长度。入口队列接受请求后，模块异步处理该信令单元。</li><li><b>短信解析。</b> 桥接模块解析 CP 与 RP。对于数据单元，模块继续校验 TPDU 地址、二进制编码、用户数据长度及 UDH。对于中继确认，模块按中继引用更新对应的发送状态。</li></ol>
+<h3>4.2　交付条件</h3>
+<p>桥接模块将有效分片写入重组缓存。未收齐时，模块保留已接收的分片。收齐后，模块执行第 5 节规定的重组与解码操作，保留原订户上下文，并将还原后的内层 PDU 分发给目标处理程序。</p>
+<div class="note"><b>受理语义</b>　入口队列接受信令仅表示该信令已进入处理流程。处理程序接受完整请求后，仍需通过独立的下行传输返回业务结果。</div></article><footer><b>SMS OVER NAS</b><span>定制消息传输　 /　 中文版</span><span>04　/　07</span></footer></section><section id="p5"><header><b>SMS OVER NAS</b><span>协议设计说明</span><span class="label">第 5 节　接收端重组</span></header><article><div class="eyebrow">05　/　Reassembly and decoding</div><h2>分片重组与解码</h2><p class="lead">网侧重组键为 <code>（订户上下文，MID）</code>，分片存储位置为 <code>slots[Index]</code>。只有全部分片槽位均已填充时，接收端才可启动解码。</p>
+<h3>5.1　分片归属与位置</h3>
+<p>以下示例将同一条 267 B 编码流拆成三片。每行给出一个完整的 8 B 分片头。为便于比较，省略前面的 7 B UDH。示例中的十六进制数表示传输字段。</p>
+<pre><span class="c">           标记  格式    MID            Index  Count   载荷范围</span>
+第 1 片     41    03    <span class="t">11 22 33 44</span>      <span class="s">00</span>     03     0–124
+第 2 片     41    03    <span class="t">11 22 33 44</span>      <span class="s">01</span>     03   125–249
+第 3 片     41    03    <span class="t">11 22 33 44</span>      <span class="s">02</span>     03   250–266</pre>
+<p class="mt">网侧按订户上下文隔离缓存。上述三片的 <code>MID = 0x11223344</code> 相同，因此写入同一重组记录。三片的 <code>Index</code> 分别为 0、1、2，决定各自的槽位。三片都声明 <code>Count = 3</code>。</p>
+<div class="note"><b>缺片判定</b>　若先收到第 3 片，再两次收到第 1 片，已占用槽位为 {0, 2}，缺失槽位为 {1}。即使累计收到三次投递，接收端也必须等待第 2 片。若记录过期，网侧清理未完成的消息，不自动请求补片。</div>
+<h3>5.2　重组状态转换</h3>
+<div class="scroll"><table class="first"><thead><tr><th>当前状态</th><th>输入条件</th><th>接收端操作</th></tr></thead><tbody><tr><td>无记录</td><td>首次收到有效分片</td><td>按总片数分配槽位，记录编码方式、总片数和创建时间。首个到达片可具有任意有效序号。</td></tr><tr><td>等待分片</td><td>对应槽位为空</td><td>按序号写入载荷。若仍有空槽位，继续等待。</td></tr><tr><td>等待分片</td><td>对应槽位已有相同内容</td><td>保留原载荷，已接收的有效分片数不变。</td></tr><tr><td>等待分片</td><td>编码方式、总片数或同序号内容冲突</td><td>拒绝当前分片，保留原有重组状态。</td></tr><tr><td>已收齐</td><td>全部槽位均已填充</td><td>按序号升序拼接载荷，移除待重组记录，并解码完整字节流。</td></tr><tr><td>近期已受理</td><td>重复收到相同消息标识</td><td>网侧抑制重复交付，不自动重发历史响应。</td></tr></tbody></table></div>
+<h3>5.3　乱序及重复分片示例</h3>
+<figure><svg viewBox="0 0 784 244" xmlns="http://www.w3.org/2000/svg" role="img"><defs><marker id="ar2440" viewBox="0 0 8 8" markerWidth="7" markerHeight="7" refX="7" refY="4" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="#285ed6"/></marker><marker id="ar2441" viewBox="0 0 8 8" markerWidth="7" markerHeight="7" refX="7" refY="4" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="#007b73"/></marker><marker id="ar2442" viewBox="0 0 8 8" markerWidth="7" markerHeight="7" refX="7" refY="4" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="#8295a6"/></marker></defs><rect x="0" y="0" width="105" height="42" rx="6" fill="#eaf0f5"/><text font-size="15" x="52" y="27" text-anchor="middle">分片序号</text><rect x="112" y="0" width="118" height="42" rx="6" fill="#eaf0f5"/><text font-size="15" x="171" y="27" text-anchor="middle">槽 0</text><rect x="237" y="0" width="118" height="42" rx="6" fill="#eaf0f5"/><text font-size="15" x="296" y="27" text-anchor="middle">槽 1</text><rect x="362" y="0" width="118" height="42" rx="6" fill="#eaf0f5"/><text font-size="15" x="421" y="27" text-anchor="middle">槽 2</text><rect x="487" y="0" width="296" height="42" rx="6" fill="#eaf0f5"/><text font-size="15" x="635" y="27" text-anchor="middle">处理结果</text><rect x="0" y="49" width="105" height="42" rx="6" fill="#e2edff"/><text font-size="15" x="52" y="76" text-anchor="middle">02</text><rect x="112" y="49" width="118" height="42" rx="6" fill="#f3f6f8"/><text font-size="15" x="171" y="76" text-anchor="middle">—</text><rect x="237" y="49" width="118" height="42" rx="6" fill="#f3f6f8"/><text font-size="15" x="296" y="76" text-anchor="middle">—</text><rect x="362" y="49" width="118" height="42" rx="6" fill="#ceefe6"/><text font-size="15" x="421" y="76" text-anchor="middle">17 B</text><rect x="487" y="49" width="296" height="42" rx="6" fill="#f2f6fa"/><text font-size="15" x="635" y="76" text-anchor="middle">等待 0、1</text><rect x="0" y="98" width="105" height="42" rx="6" fill="#e2edff"/><text font-size="15" x="52" y="125" text-anchor="middle">00</text><rect x="112" y="98" width="118" height="42" rx="6" fill="#ceefe6"/><text font-size="15" x="171" y="125" text-anchor="middle">125 B</text><rect x="237" y="98" width="118" height="42" rx="6" fill="#f3f6f8"/><text font-size="15" x="296" y="125" text-anchor="middle">—</text><rect x="362" y="98" width="118" height="42" rx="6" fill="#ceefe6"/><text font-size="15" x="421" y="125" text-anchor="middle">17 B</text><rect x="487" y="98" width="296" height="42" rx="6" fill="#f2f6fa"/><text font-size="15" x="635" y="125" text-anchor="middle">等待 1</text><rect x="0" y="147" width="105" height="42" rx="6" fill="#e2edff"/><text font-size="15" x="52" y="174" text-anchor="middle">00</text><rect x="112" y="147" width="118" height="42" rx="6" fill="#ceefe6"/><text font-size="15" x="171" y="174" text-anchor="middle">125 B</text><rect x="237" y="147" width="118" height="42" rx="6" fill="#f3f6f8"/><text font-size="15" x="296" y="174" text-anchor="middle">—</text><rect x="362" y="147" width="118" height="42" rx="6" fill="#ceefe6"/><text font-size="15" x="421" y="174" text-anchor="middle">17 B</text><rect x="487" y="147" width="296" height="42" rx="6" fill="#f2f6fa"/><text font-size="15" x="635" y="174" text-anchor="middle">重复片，状态不变</text><rect x="0" y="196" width="105" height="42" rx="6" fill="#e2edff"/><text font-size="15" x="52" y="223" text-anchor="middle">01</text><rect x="112" y="196" width="118" height="42" rx="6" fill="#ceefe6"/><text font-size="15" x="171" y="223" text-anchor="middle">125 B</text><rect x="237" y="196" width="118" height="42" rx="6" fill="#ceefe6"/><text font-size="15" x="296" y="223" text-anchor="middle">125 B</text><rect x="362" y="196" width="118" height="42" rx="6" fill="#ceefe6"/><text font-size="15" x="421" y="223" text-anchor="middle">17 B</text><rect x="487" y="196" width="296" height="42" rx="6" fill="#f2f6fa"/><text font-size="15" x="635" y="223" text-anchor="middle">按 0 → 1 → 2 拼接</text></svg></figure>
+<figcaption>图 7　长度为 267 B 的未压缩消息。接收端共收到四次投递，其中包含三个不同的分片。序号为 1 的分片到达后，重组条件成立。</figcaption>
+<h3>5.4　解码与验证</h3>
+<p>对于未压缩的数据，接收端直接使用拼接结果。对于压缩数据，接收端必须按分片头声明的方式解压完整字节流。接收端必须拒绝字典不匹配、压缩流截断、流尾存在多余数据、输出为空或输出超限的消息。</p>
+<p>解码成功后，接收端校验内层 PDU 的方向、声明长度、协议版本和事务关联字段。任一校验失败时，接收端不得将该 PDU 交付给消息处理程序。</p></article><footer><b>SMS OVER NAS</b><span>定制消息传输　 /　 中文版</span><span>05　/　07</span></footer></section><section id="p6"><header><b>SMS OVER NAS</b><span>协议设计说明</span><span class="label">第 6 节　下行与确认</span></header><article><div class="eyebrow">06　/　Downlink and acknowledgement</div><h2>下行传输与事务关联</h2><p class="lead">下行传输独立选择编码方式并计算分片数量。请求和响应共享事务关联信息，但两者的分片数量、分片边界和中继引用相互独立。</p>
+<h3>6.1　响应关联</h3>
+<p>对于请求触发的响应，桥接模块以订户上下文和事务标识检索原请求的消息标识，再将该标识写入响应的各分片。对于网侧主动通知，桥接模块分配独立的消息标识。接收端必须将主动通知与待完成的请求分开处理。</p>
+<figure><svg viewBox="0 0 784 411" xmlns="http://www.w3.org/2000/svg" role="img"><defs><marker id="ar4110" viewBox="0 0 8 8" markerWidth="7" markerHeight="7" refX="7" refY="4" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="#285ed6"/></marker><marker id="ar4111" viewBox="0 0 8 8" markerWidth="7" markerHeight="7" refX="7" refY="4" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="#007b73"/></marker><marker id="ar4112" viewBox="0 0 8 8" markerWidth="7" markerHeight="7" refX="7" refY="4" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="#8295a6"/></marker></defs><path d="M73 42V405" stroke="#bdceda" stroke-dasharray="5 4"/><rect x="1" y="2" rx="8" width="144" height="40" fill="#e9f1f7"/><text text-anchor="middle" x="73" y="28" font-size="16" font-weight="bold">消息处理程序</text><path d="M285.66666666666663 42V405" stroke="#bdceda" stroke-dasharray="5 4"/><rect x="213.66666666666663" y="2" rx="8" width="144" height="40" fill="#e9f1f7"/><text text-anchor="middle" x="285.66666666666663" y="28" font-size="16" font-weight="bold">网侧桥接模块</text><path d="M498.3333333333333 42V405" stroke="#bdceda" stroke-dasharray="5 4"/><rect x="426.3333333333333" y="2" rx="8" width="144" height="40" fill="#e9f1f7"/><text text-anchor="middle" x="498.3333333333333" y="28" font-size="16" font-weight="bold">SRF</text><path d="M711 42V405" stroke="#bdceda" stroke-dasharray="5 4"/><rect x="639" y="2" rx="8" width="144" height="40" fill="#e9f1f7"/><text text-anchor="middle" x="711" y="28" font-size="16" font-weight="bold">接收端</text><path d="M73 84 H285.66666666666663" stroke="#007b73" stroke-width="2" marker-end="url(#ar4111)"/><text text-anchor="middle" style="paint-order:stroke;stroke:white;stroke-width:5px" x="179.33333333333331" y="76" font-size="14" class="teal">完整响应</text><path d="M285.66666666666663 132 H498.3333333333333" stroke="#007b73" stroke-width="2" marker-end="url(#ar4111)"/><text text-anchor="middle" style="paint-order:stroke;stroke:white;stroke-width:5px" x="392" y="124" font-size="14" class="teal">提交首片</text><path d="M498.3333333333333 180 H711" stroke="#007b73" stroke-width="2" marker-end="url(#ar4111)"/><text text-anchor="middle" style="paint-order:stroke;stroke:white;stroke-width:5px" x="604.6666666666666" y="172" font-size="14" class="teal">下行 NAS 传输</text><path d="M711 228 H285.66666666666663" stroke="#285ed6" stroke-width="2" marker-end="url(#ar4110)"/><text text-anchor="middle" style="paint-order:stroke;stroke:white;stroke-width:5px" x="498.3333333333333" y="220" font-size="14" class="blue">经 SRF 返回 RP 确认</text><path d="M285.66666666666663 276 H498.3333333333333" stroke="#007b73" stroke-width="2" marker-end="url(#ar4111)"/><text text-anchor="middle" style="paint-order:stroke;stroke:white;stroke-width:5px" x="392" y="268" font-size="14" class="teal">提交下一片</text><path d="M498.3333333333333 324 H711" stroke="#007b73" stroke-width="2" marker-end="url(#ar4111)"/><text text-anchor="middle" style="paint-order:stroke;stroke:white;stroke-width:5px" x="604.6666666666666" y="316" font-size="14" class="teal">下行 NAS 传输</text><path d="M711 372 H285.66666666666663" stroke="#285ed6" stroke-width="2" marker-end="url(#ar4110)"/><text text-anchor="middle" style="paint-order:stroke;stroke:white;stroke-width:5px" x="498.3333333333333" y="364" font-size="14" class="blue">经 SRF 返回 RP 确认</text></svg></figure>
+<figcaption>图 8　两片下行响应的正常传输时序。图中省略 CP 确认。网侧按订户维护发送队列，每次等待当前分片对应的中继结果。</figcaption>
+<h3>6.2　确认语义</h3>
+<div class="scroll"><table class="first"><thead><tr><th>确认范围</th><th>成功条件</th><th>状态更新</th></tr></thead><tbody><tr><td>连接层（CP）</td><td>对端确认收到短信信令单元</td><td>完成对应的连接层信令步骤。</td></tr><tr><td>中继层（RP）</td><td>收到与当前中继引用匹配的肯定确认</td><td>发送端可提交下一分片。</td></tr><tr><td>消息重组</td><td>全部分片到齐且完整 PDU 校验通过</td><td>接收端可交付完整消息。</td></tr><tr><td>请求事务</td><td>响应方向、消息标识及事务标识匹配</td><td>接口将完整响应返回给调用方。</td></tr></tbody></table></div>
+<div class="mark"><b>发送终止条件</b>　若下行提交失败、收到匹配的中继错误或等待超时，桥接模块停止发送当前消息的剩余分片。无关确认不得推进发送队列。单片确认不能作为整个请求已成功执行的依据。</div></article><footer><b>SMS OVER NAS</b><span>定制消息传输　 /　 中文版</span><span>06　/　07</span></footer></section><section id="p7"><header><b>SMS OVER NAS</b><span>协议设计说明</span><span class="label">第 7 节　限制与异常</span></header><article><div class="eyebrow">07　/　Limits and error handling</div><h2>实现参数与异常处理</h2><p class="lead">本节记录当前实现的资源限制和故障处理行为。缓存容量、保留时间和等待时间均为项目配置或实现常量。</p>
+<h3>7.1　网侧状态与时限</h3>
+<div class="scroll"><table class="first"><thead><tr><th>状态</th><th>当前限制</th><th>处理行为</th></tr></thead><tbody><tr><td>待重组消息</td><td>每个订户 256 条</td><td>达到上限后，拒绝新建重组记录。已有记录仍可接收后续分片。</td></tr><tr><td>重组记录</td><td>3 分钟</td><td>从首次建表时刻起计时。新分片到达时清理过期记录。</td></tr><tr><td>近期消息标识</td><td>10 分钟</td><td>用于抑制已受理消息的重复交付。缓存不保存完整响应。</td></tr><tr><td>请求关联映射</td><td>3 分钟</td><td>普通响应必须匹配有效映射。并发请求不得复用未完成事务的标识。</td></tr><tr><td>下行中继确认</td><td>每片 12 秒</td><td>超过等待时限后，停止发送当前消息的剩余分片。</td></tr></tbody></table></div>
+<h3>7.2　故障定位</h3>
+<div class="scroll"><table class="first"><thead><tr><th>可观测现象</th><th>检查范围</th></tr></thead><tbody><tr><td>上行未进入桥接模块</td><td>检查 NAS 安全上下文、路由规则、调用来源及订户授权。</td></tr><tr><td>分片未进入重组缓存</td><td>检查各层长度、用户数据编码、端口、分片序号、总片数和容量限制。</td></tr><tr><td>重组长期未完成</td><td>比较预期槽位和已填充槽位，检查缺片、冲突及记录过期。</td></tr><tr><td>重组完成但解码失败</td><td>检查拼接范围、压缩方式、字典一致性、解压长度和内层长度。</td></tr><tr><td>请求已受理但响应缺失</td><td>检查事务映射、下行可达性、发送队列和首个未确认分片。</td></tr></tbody></table></div>
+<div class="warn"><b>交付保证</b>　当前实现将重组和事务状态保存在内存中，未提供持久化离线队列或选择性补传。响应超时后，请求的执行结果可能未知。对具有副作用的操作，建议先查询操作状态，或使用幂等机制后再重试。</div>
+<h3>7.3　参考规范</h3>
+<p class="sm">以下规范定义标准载荷、短信信令和传输流程。自定义分片头、压缩选择、重组策略与事务映射由本项目定义。NAS 安全保护和上层操作授权分别由对应模块执行。</p>
+<p class="sm mt"><a href="https://www.etsi.org/deliver/etsi_ts/124500_124599/124501/18.11.01_60/ts_124501v181101p.pdf">TS 24.501 · NAS 传输</a>　 /　 <a href="https://www.etsi.org/deliver/etsi_ts/123000_123099/123040/16.00.00_60/ts_123040v160000p.pdf">TS 23.040 · 短信用户数据</a>　 /　 <a href="https://www.etsi.org/deliver/etsi_ts/124000_124099/124011/16.00.00_60/ts_124011v160000p.pdf">TS 24.011 · CP 与 RP</a>　 /　 <a href="https://www.etsi.org/deliver/etsi_ts/123500_123599/123502/15.03.00_60/ts_123502v150300p.pdf">TS 23.502 · 5GS 流程</a></p></article><footer><b>SMS OVER NAS</b><span>定制消息传输　 /　 中文版</span><span>07　/　07</span></footer></section><section id="app-a"><header><b>SMS OVER NAS</b><span>资料性附录</span><span class="label">附录 A　ACN 消息样例</span></header><article><div class="eyebrow">A　/　ACN message examples</div><h2>ACN 消息样例列表</h2>
+<p class="lead">下表按发起方向和交互过程归纳 25 种内层消息。每一条消息都独立执行编码、分片与重组。表中的 N-xx 标识内层消息类型，不参与分片排序。</p>
+<h3>A.1　端侧发起的请求</h3>
+<div class="scroll"><table class="first"><thead><tr><th>交互过程</th><th>上行请求与典型内容</th><th>下行响应与典型内容</th></tr></thead><tbody><tr><td>身份申请</td><td><b class="blue">N-01</b>　提交所有者、主体名称、公钥、时间戳、签名及元数据。</td><td><b class="teal">N-02</b>　返回主体标识和身份凭证 VC0。<br><span class="gold">N-03</span>　身份申请被拒绝。</td></tr><tr><td>能力申请</td><td><b class="blue">N-14</b>　携带主体标识、能力申请意图、时间戳和证明。</td><td><b class="teal">N-15</b>　返回能力凭证 VC1。<br><span class="gold">N-16</span>　能力申请被拒绝。</td></tr><tr><td>名片发布</td><td><b class="blue">N-17</b>　提交服务端点、优先级、凭证列表和证明。</td><td><b class="teal">N-18</b>　确认发布，消息体为空。<br><span class="gold">N-19</span>　发布被拒绝。</td></tr><tr><td>名片更新</td><td><b class="blue">N-06</b>　提交更新项、关联凭证、时间戳和证明。</td><td><b class="teal">N-07</b>　返回更新状态和操作标识。<br><span class="gold">N-08</span>　返回失败原因及相关项索引。</td></tr><tr><td>能力发现</td><td><b class="blue">N-09</b>　查询具有 patrol 技能的主体，限定范围及结果数量。</td><td><b class="teal">N-0A</b>　返回匹配列表，允许空列表。<br><span class="gold">N-0B</span>　返回拒绝原因和失败字段。</td></tr><tr><td>创建组</td><td><b class="blue">N-0D</b>　提交目标主体、组配置、时间戳和证明。</td><td><b class="teal">N-0E</b>　返回组标识。<br><span class="gold">N-0F</span>　返回拒绝原因及相关主体。</td></tr><tr><td>身份注销</td><td><b class="blue">N-04</b>　提交主体标识、注销原因、时间戳和证明。</td><td><b class="teal">N-05</b>　确认注销，消息体为空。<br><span class="gold">N-0C</span>　注销被拒绝。</td></tr></tbody></table></div>
+<h3>A.2　网侧发起的请求与通知</h3>
+<div class="scroll"><table class="first"><thead><tr><th>交互过程</th><th>下行消息与典型内容</th><th>上行响应与典型内容</th></tr></thead><tbody><tr><td>入组邀请</td><td><b class="teal">N-10</b>　下发组标识、管理员标识和目标主体标识。</td><td><b class="blue">N-11</b>　携带接受或拒绝决定及组标识。</td></tr><tr><td>组配置与撤销</td><td><b class="teal">N-12</b>　下发通知类型、组标识、版本和证明。配置通知包含成员信息。</td><td><b class="blue">N-13</b>　携带应用结果及组标识。</td></tr></tbody></table></div>
+<div class="note"><b>关联规则</b>　同一个创建组流程可以产生多条独立消息。创建请求与最终结果构成一个事务。入组邀请及配置通知各有独立的事务关联。即使组标识相同，接收端也必须分别重组这些消息。</div>
+<p class="sm mt">表内字段为内容摘要。下行中的业务确认表示处理结果，与第 6 节中的单片短信中继确认分属不同层次。</p></article><footer><b>ACN</b><span>消息样例　 /　 中文版</span><span>A　/　1</span></footer></section><section id="app-a3"><header><b>SMS OVER NAS</b><span>资料性附录</span><span class="label">附录 A　编码示例</span></header><article><div class="eyebrow">A　/　Message encoding examples</div><h2>从发现请求到短信分片</h2>
+<p class="lead">第 3 节的 267 B 示例对应下列发现请求。调用方要求在当前网络中查找具备巡检技能的主体，最多返回三项结果。证明字段为示例占位值。</p>
+<h3>A.3　上行发现请求</h3>
+<pre>{
+  "agent_id": "did:example:alice",
+  "discovery_scope": "intra_plmn",
+  "max_results": 3,
+  "proof": {
+    "type": "EXAMPLE",
+    "value": "test-only-0123456789abcdef0"
+  },
+  "required_skills": [
+    "patrol"
+  ],
+  "task_description": "Find agents for patrol",
+  "timestamp": "2026-12-29T00:00:00.000Z"
+}</pre>
+<p class="sm mt">上图为便于阅读已添加缩进。采用样例中的紧凑 UTF-8 编码时，JSON 占 256 B。编码器添加 2 B 字段长度和 9 B 内层固定头，完整 PDU 共 267 B。</p>
+<div class="rail "><div style="flex:1.65" class="d"><b>9 B</b>内层固定头</div><div style="flex:1.6" class="b"><b>2 B</b>字段长度</div><div style="flex:5" class="g"><b>256 B</b>发现请求对象</div></div>
+<div class="scroll"><table class="first"><thead><tr><th>传输方式</th><th>编码流长度</th><th>分片载荷长度</th><th>各片 TP-UD 长度</th></tr></thead><tbody><tr><td>原始编码</td><td>267 B</td><td>125、125、17 B</td><td>140、140、32 B</td></tr><tr><td>普通压缩</td><td>232 B</td><td>125、107 B</td><td>140、122 B</td></tr><tr><td>预置字典压缩</td><td>107 B</td><td>107 B</td><td>122 B</td></tr></tbody></table></div>
+<h3>A.4　下行结果及其他短消息</h3>
+<div class="scroll"><table class="first"><thead><tr><th>类型与方向</th><th>消息内容示例</th><th>内层 PDU</th><th>分片数</th></tr></thead><tbody><tr><td>N-0A　下行</td><td><code>{"result":[]}</code>。发现成功，未找到匹配项。</td><td>24 B</td><td>1</td></tr><tr><td>N-0B　下行</td><td>证明无效，失败字段为 proof。</td><td>11 B</td><td>1</td></tr><tr><td>N-11　上行</td><td>接受邀请，组标识为 <code>groupX</code>。</td><td>18 B</td><td>1</td></tr><tr><td>N-05　下行</td><td>注销确认，无消息体，仅保留内层固定头。</td><td>9 B</td><td>1</td></tr></tbody></table></div>
+<p class="sm mt">四个样例彼此独立。N-0A 与 N-0B 展示发现请求的两种互斥结果。所有样例仅用于说明编码结构和字节长度，不代表业务服务已受理这些请求。</p>
+<h3>A.5　完整报文字节</h3><p class="sm">展开条目可查看对应的内层 PDU 及每个分片的短信用户数据。每份 TP-UD 已包含端口寻址头和分片头。</p>
+<details><summary>N-09　发现请求 · 原始编码　<span class="dim">267 B → 3 片</span></summary><pre><span class="t">内层 PDU　267 B</span>
+7E 00 67 0E 01 05 01 09 2A 01 00 7B 22 61 67 65
+6E 74 5F 69 64 22 3A 22 64 69 64 3A 65 78 61 6D
+70 6C 65 3A 61 6C 69 63 65 22 2C 22 64 69 73 63
+6F 76 65 72 79 5F 73 63 6F 70 65 22 3A 22 69 6E
+74 72 61 5F 70 6C 6D 6E 22 2C 22 6D 61 78 5F 72
+65 73 75 6C 74 73 22 3A 33 2C 22 70 72 6F 6F 66
+22 3A 7B 22 74 79 70 65 22 3A 22 45 58 41 4D 50
+4C 45 22 2C 22 76 61 6C 75 65 22 3A 22 74 65 73
+74 2D 6F 6E 6C 79 2D 30 31 32 33 34 35 36 37 38
+39 61 62 63 64 65 66 30 22 7D 2C 22 72 65 71 75
+69 72 65 64 5F 73 6B 69 6C 6C 73 22 3A 5B 22 70
+61 74 72 6F 6C 22 5D 2C 22 74 61 73 6B 5F 64 65
+73 63 72 69 70 74 69 6F 6E 22 3A 22 46 69 6E 64
+20 61 67 65 6E 74 73 20 66 6F 72 20 70 61 74 72
+6F 6C 22 2C 22 74 69 6D 65 73 74 61 6D 70 22 3A
+22 32 30 32 36 2D 31 32 2D 32 39 54 30 30 3A 30
+30 3A 30 30 2E 30 30 30 5A 22 7D
+
+<span class="t">TP-UD　1 / 3　140 B</span>
+06 05 04 3E 82 3E 82 41 03 11 22 33 44 00 03 7E
+00 67 0E 01 05 01 09 2A 01 00 7B 22 61 67 65 6E
+74 5F 69 64 22 3A 22 64 69 64 3A 65 78 61 6D 70
+6C 65 3A 61 6C 69 63 65 22 2C 22 64 69 73 63 6F
+76 65 72 79 5F 73 63 6F 70 65 22 3A 22 69 6E 74
+72 61 5F 70 6C 6D 6E 22 2C 22 6D 61 78 5F 72 65
+73 75 6C 74 73 22 3A 33 2C 22 70 72 6F 6F 66 22
+3A 7B 22 74 79 70 65 22 3A 22 45 58 41 4D 50 4C
+45 22 2C 22 76 61 6C 75 65 22 3A 22
+
+<span class="t">TP-UD　2 / 3　140 B</span>
+06 05 04 3E 82 3E 82 41 03 11 22 33 44 01 03 74
+65 73 74 2D 6F 6E 6C 79 2D 30 31 32 33 34 35 36
+37 38 39 61 62 63 64 65 66 30 22 7D 2C 22 72 65
+71 75 69 72 65 64 5F 73 6B 69 6C 6C 73 22 3A 5B
+22 70 61 74 72 6F 6C 22 5D 2C 22 74 61 73 6B 5F
+64 65 73 63 72 69 70 74 69 6F 6E 22 3A 22 46 69
+6E 64 20 61 67 65 6E 74 73 20 66 6F 72 20 70 61
+74 72 6F 6C 22 2C 22 74 69 6D 65 73 74 61 6D 70
+22 3A 22 32 30 32 36 2D 31 32 2D 32
+
+<span class="t">TP-UD　3 / 3　32 B</span>
+06 05 04 3E 82 3E 82 41 03 11 22 33 44 02 03 39
+54 30 30 3A 30 30 3A 30 30 2E 30 30 30 5A 22 7D</pre></details><details><summary>N-09　发现请求 · 普通压缩　<span class="dim">267 B → 2 片</span></summary><pre><span class="t">内层 PDU　267 B</span>
+7E 00 67 0E 01 05 01 09 2A 01 00 7B 22 61 67 65
+6E 74 5F 69 64 22 3A 22 64 69 64 3A 65 78 61 6D
+70 6C 65 3A 61 6C 69 63 65 22 2C 22 64 69 73 63
+6F 76 65 72 79 5F 73 63 6F 70 65 22 3A 22 69 6E
+74 72 61 5F 70 6C 6D 6E 22 2C 22 6D 61 78 5F 72
+65 73 75 6C 74 73 22 3A 33 2C 22 70 72 6F 6F 66
+22 3A 7B 22 74 79 70 65 22 3A 22 45 58 41 4D 50
+4C 45 22 2C 22 76 61 6C 75 65 22 3A 22 74 65 73
+74 2D 6F 6E 6C 79 2D 30 31 32 33 34 35 36 37 38
+39 61 62 63 64 65 66 30 22 7D 2C 22 72 65 71 75
+69 72 65 64 5F 73 6B 69 6C 6C 73 22 3A 5B 22 70
+61 74 72 6F 6C 22 5D 2C 22 74 61 73 6B 5F 64 65
+73 63 72 69 70 74 69 6F 6E 22 3A 22 46 69 6E 64
+20 61 67 65 6E 74 73 20 66 6F 72 20 70 61 74 72
+6F 6C 22 2C 22 74 69 6D 65 73 74 61 6D 70 22 3A
+22 32 30 32 36 2D 31 32 2D 32 39 54 30 30 3A 30
+30 3A 30 30 2E 30 30 30 5A 22 7D
+
+<span class="t">TP-UD　1 / 2　140 B</span>
+06 05 04 3E 82 3E 82 41 82 11 22 33 44 00 02 78
+DA 2C CF B1 4E EB 30 18 C5 F1 66 B8 C3 5D 78 86
+E8 8C C8 41 6E 0A 85 7A 63 28 13 48 0C 0C 08 84
+2C 13 7F A9 AC 3A B6 B1 BF 54 8D AA F2 EC 88 08
+E9 4C 47 BF E5 FF BD D8 5D 54 FF AA FF 97 D5 E2
+04 B3 A3 C0 DA 59 28 58 67 15 1D CD 90 3C 29 E3
+5D 47 10 B0 AE 74 F1 40 79 D2 A5 8B 89 A0 E0 02
+67 A3 93 1F 02 04 06 73 D4 99 CA E8 B9 40 AD 04
+52 8E B1 87 3A 81 A7 19 6F 5F EF 9F
+
+<span class="t">TP-UD　2 / 2　122 B</span>
+06 05 04 3E 82 3E 82 41 82 11 22 33 44 01 02 9E
+1F B7 10 38 18 3F FE 3E 4C 85 9B 18 FC D4 C8 65
+BB BA BE 59 DF DE 6D CC 67 67 A9 97 38 0B 64 FA
+1A 5D 26 AB CB DE 79 5F A0 DE 91 0C E7 E8 F1 21
+C0 A6 EC B5 A5 D2 65 97 D8 C5 00 85 07 17 6C 3D
+37 94 BA 8F B9 FE C3 02 EC 06 2A 6C 86 04 85 56
+B6 EB 66 D9 36 ED E6 45 4A 35 EF 4A 4A F9 86 F3
+4F 00 00 00 FF FF 3B 8B 55 A9</pre></details><details><summary>N-09　发现请求 · 字典压缩　<span class="dim">267 B → 1 片</span></summary><pre><span class="t">内层 PDU　267 B</span>
+7E 00 67 0E 01 05 01 09 2A 01 00 7B 22 61 67 65
+6E 74 5F 69 64 22 3A 22 64 69 64 3A 65 78 61 6D
+70 6C 65 3A 61 6C 69 63 65 22 2C 22 64 69 73 63
+6F 76 65 72 79 5F 73 63 6F 70 65 22 3A 22 69 6E
+74 72 61 5F 70 6C 6D 6E 22 2C 22 6D 61 78 5F 72
+65 73 75 6C 74 73 22 3A 33 2C 22 70 72 6F 6F 66
+22 3A 7B 22 74 79 70 65 22 3A 22 45 58 41 4D 50
+4C 45 22 2C 22 76 61 6C 75 65 22 3A 22 74 65 73
+74 2D 6F 6E 6C 79 2D 30 31 32 33 34 35 36 37 38
+39 61 62 63 64 65 66 30 22 7D 2C 22 72 65 71 75
+69 72 65 64 5F 73 6B 69 6C 6C 73 22 3A 5B 22 70
+61 74 72 6F 6C 22 5D 2C 22 74 61 73 6B 5F 64 65
+73 63 72 69 70 74 69 6F 6E 22 3A 22 46 69 6E 64
+20 61 67 65 6E 74 73 20 66 6F 72 20 70 61 74 72
+6F 6C 22 2C 22 74 69 6D 65 73 74 61 6D 70 22 3A
+22 32 30 32 36 2D 31 32 2D 32 39 54 30 30 3A 30
+30 3A 30 30 2E 30 30 30 5A 22 7D
+
+<span class="t">TP-UD　1 / 1　122 B</span>
+06 05 04 3E 82 3E 82 41 83 11 22 33 44 00 01 78
+F9 6B 83 32 A3 AA 63 48 E7 63 64 65 E4 D4 62 64
+C0 C8 52 A9 15 89 B9 05 39 A9 56 89 39 99 C9 A9
+24 B6 97 8C E1 49 A6 1A E6 54 D7 08 47 DF 00 1F
+57 90 EB 12 73 4A 41 22 25 A9 C5 25 BA F9 79 39
+95 BA 06 86 46 C6 26 A6 66 E6 16 96 89 49 C9 29
+A9 69 06 A0 52 89 76 AD 2C 43 23 5D 23 4B F4 86
+23 20 00 00 FF FF 3B 8B 55 A9</pre></details><details><summary>N-0A　发现结果 · 空列表　<span class="dim">24 B → 1 片</span></summary><pre><span class="t">内层 PDU　24 B</span>
+7E 00 68 0E 00 12 01 0A 2A 00 0D 7B 22 72 65 73
+75 6C 74 22 3A 5B 5D 7D
+
+<span class="t">TP-UD　1 / 1　39 B</span>
+06 05 04 3E 82 3E 82 41 02 11 22 33 44 00 01 7E
+00 68 0E 00 12 01 0A 2A 00 0D 7B 22 72 65 73 75
+6C 74 22 3A 5B 5D 7D</pre></details><details><summary>N-0B　发现拒绝 · 证明无效　<span class="dim">11 B → 1 片</span></summary><pre><span class="t">内层 PDU　11 B</span>
+7E 00 68 0E 00 05 01 0B 2A 04 07
+
+<span class="t">TP-UD　1 / 1　26 B</span>
+06 05 04 3E 82 3E 82 41 02 11 22 33 44 00 01 7E
+00 68 0E 00 05 01 0B 2A 04 07</pre></details><details><summary>N-11　入组应答 · 接受　<span class="dim">18 B → 1 片</span></summary><pre><span class="t">内层 PDU　18 B</span>
+7E 00 67 0E 00 0C 01 11 2A 00 00 06 67 72 6F 75
+70 58
+
+<span class="t">TP-UD　1 / 1　33 B</span>
+06 05 04 3E 82 3E 82 41 03 11 22 33 44 00 01 7E
+00 67 0E 00 0C 01 11 2A 00 00 06 67 72 6F 75 70
+58</pre></details><details><summary>N-05　注销确认 · 空消息体　<span class="dim">9 B → 1 片</span></summary><pre><span class="t">内层 PDU　9 B</span>
+7E 00 68 0E 00 03 01 05 2A
+
+<span class="t">TP-UD　1 / 1　24 B</span>
+06 05 04 3E 82 3E 82 41 02 11 22 33 44 00 01 7E
+00 68 0E 00 03 01 05 2A</pre></details>
+</article><footer><b>ACN</b><span>编码示例　 /　 中文版</span><span>A　/　2</span></footer></section></main></body></html>

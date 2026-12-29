@@ -1,0 +1,18 @@
+{"agent_id":"did:udid:agent.@6gc.local","reason":"user_request","timestamp":"2026-01-01T00:00:00.000Z"}
+{"agent_id":"did:udid:agent.@6gc.local","discovery_scope":"intra_plmn","max_results":10,"proof":
+,"required_skills":["patrol"],"task_description":"Find agents for patrol","timestamp":"2026-
+{"agent_id":"did:udid:agent.@6gc.local","group_config":{"dnn":"internet","group_name":"C6-","max_members":2,"scope":"private"},"proof":
+,"target_agents":["did:udid:agent.@6gc.local"],"timestamp":"2026-
+{"agent_id":"did:udid:agent.@6gc.local","intent":"Issue Network Ability Credential","proof":
+{"agent_id":"did:udid:agent.@6gc.local","priority":1,"proof":
+,"service_endpoints":"http://10.60.0.:18791/A2A/message","timestamp":"2026-
+,"vc_list":[{"claims":{"network_abilities":["agent_discovery"]},"credential_subject":"did:udid:agent.@6gc.local","expiration_date":"2026-","id":"urn:uuid:","issuance_date":"2026-","issuer":"did:udid:core@6gc.local","proof":
+{"vc1":{"claims":{"agent_id":"did:udid:agent.@6gc.local","agent_name":"c6-agent","network_abilities":["agent_discovery"]},"credentialSubject":{"id":"did:udid:agent.@6gc.local"},"type":["VerifiableCredential","BindingSIMCredential"]}}
+{"result":[{"agent_card":{"agent_id":"did:udid:agent.@6gc.local","agent_name":"","priority":1,"service_endpoints":"http://127.0.0.1:18791/A2A/message","skills":["patrol"]},"score":1}]}
+{"group_administrator":{"agent_id":"did:udid:agent.@6gc.local"},"group_info":{"group_id":"group-","group_name":"C6-","target_agent_id":"did:udid:agent.@6gc.local"}}
+{"group_id":"group-","group_version":1,"members":{"did:udid:agent.@6gc.local":{"agent_id":"did:udid:agent.@6gc.local","agent_name":"c6-agent","supi":"imsi-","service_endpoints":"http://10.60.0.:18791/A2A/message","agent_ip":"10.60.0.","skills":[]},
+":18791/A2A/message","agent_ip":"10.60.0.","skills":["patrol"]}},"notification_type":"acf_group_config","proof":
+{"group_id":"group-","group_version":1,"notification_type":"acf_group_invalidated","proof":
+,"reason":"owner_dissolved","target_agent_id":"did:udid:agent.@6gc.local","timestamp":"2026-01-01T00:00:00.000Z","version":"1.0.0"}
+{"created":"2026-01-01T00:00:00.000Z","jws":"eyJhbGciOiJFUzI1NiIsImI2NCI6ZmFsc2UsImNyaXQiOlsiYjY0Il19..","proof_purpose":"assertionMethod","type":"JsonWebSignature2020","verification_method":"did:udid:core@6gc.local#keys-1"}
+","proof_purpose":"authentication","type":"JsonWebSignature2020","verification_method":"did:key:zDna#zDna"}

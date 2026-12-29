@@ -1,0 +1,117 @@
+package service
+
+import (
+	"context"
+	vngroupv1 "github.com/acore2026/free6gc/ec/vn-control/api"
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/peer"
+	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/types/known/structpb"
+	"net"
+	"os"
+	"strconv"
+	"time"
+)
+
+// Private to the lab bridge. The SIM identity is supplied by SRF, never by the UE payload.
+type labServer interface {
+	DissolveLab(context.Context, *structpb.Struct) (*structpb.Struct, error)
+}
+
+func RegisterLabDissolve(reg grpc.ServiceRegistrar, s *Service) {
+	reg.RegisterService(&grpc.ServiceDesc{ServiceName: "lab.acn.v1.Groups", HandlerType: (*labServer)(nil),
+		Methods: []grpc.MethodDesc{{MethodName: "Dissolve", Handler: func(srv any, ctx context.Context, dec func(any) error, in grpc.UnaryServerInterceptor) (any, error) {
+			r := new(structpb.Struct)
+			if err := dec(r); err != nil {
+				return nil, err
+			}
+			call := func(ctx context.Context, x any) (any, error) {
+				return srv.(labServer).DissolveLab(ctx, x.(*structpb.Struct))
+			}
+			if in == nil {
+				return call(ctx, r)
+			}
+			return in(ctx, r, &grpc.UnaryServerInfo{Server: srv, FullMethod: "/lab.acn.v1.Groups/Dissolve"}, call)
+		}}}}, s)
+}
+
+const labReason = "owner_dissolved"
+
+func labCheck(r *groupRecord, supi string, v uint64) string {
+	switch {
+	case r == nil:
+		return "NOT_FOUND"
+	case supi == "" || r.SourceSUPI != supi:
+		return "NOT_OWNER"
+	case v == 0 || r.Version != v:
+		return "STALE"
+	case r.State == groupConfigurationFailed && r.FailureCause == labReason:
+		return "RETRY"
+	case !groupRequestAvailable(r) || r.NetworkOutcomeUnknown:
+		return "BUSY"
+	default:
+		return "START"
+	}
+}
+func (s *Service) DissolveLab(ctx context.Context, in *structpb.Struct) (*structpb.Struct, error) {
+	p, ok := peer.FromContext(ctx)
+	if !ok || p.Addr == nil {
+		return nil, status.Error(codes.PermissionDenied, "bridge required")
+	}
+	host, _, err := net.SplitHostPort(p.Addr.String())
+	if err != nil || host == "" || host != os.Getenv("SMS_BRIDGE_IP") {
+		return nil, status.Error(codes.PermissionDenied, "bridge required")
+	}
+	reply := func(a string) (*structpb.Struct, error) { return structpb.NewStruct(map[string]any{"act": a}) }
+	if !s.Operational() {
+		return reply("BUSY")
+	}
+	f := in.GetFields()
+	gid := f["gid"].GetStringValue()
+	supi := f["supi"].GetStringValue()
+	v, err := strconv.ParseUint(f["v"].GetStringValue(), 10, 64)
+	if err != nil || v == 0 || gid == "" {
+		return reply("STALE")
+	}
+	s.repository.mu.Lock()
+	r := s.repository.groups[gid]
+	act := labCheck(r, supi, v)
+	if act == "START" {
+		r.FailureCause = labReason
+		s.transitionGroupStateLocked(r, groupConfigurationFailed, labReason)
+	}
+	s.repository.mu.Unlock()
+	switch act {
+	case "START":
+		s.invalidateGroup(ctx, r, labReason)
+	case "RETRY":
+		s.retryGroupCleanup(r, v)
+	default:
+		return reply(act)
+	}
+	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+	for {
+		select {
+		case <-ctx.Done():
+			return reply("PENDING")
+		case <-time.After(150 * time.Millisecond):
+		}
+		list, err := s.vn.ListGroups(ctx, &vngroupv1.ListGroupsRequest{})
+		if err != nil || list == nil {
+			continue
+		}
+		found := false
+		for _, g := range list.GetGroups() {
+			if g.GetGroupId() == gid {
+				found = true
+				break
+			}
+		}
+		if !found {
+			s.logger.Printf("[ACF][GROUP] owner_dissolved group_id=%s version=%d vn_absent=true", gid, v)
+			return reply("DISSOLVED")
+		}
+	}
+}

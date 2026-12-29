@@ -1,0 +1,118 @@
+{
+  "dictionary_adler32": "6b8332a3",
+  "purpose": "Independent framing fixtures. No live identifiers. Placeholder proof is not valid for business authentication. Each case starts with empty state.",
+  "vectors": [
+    {
+      "arrival_indexes": [
+        2,
+        0,
+        0,
+        1
+      ],
+      "body_json": "{\"agent_id\":\"did:example:alice\",\"discovery_scope\":\"intra_plmn\",\"max_results\":3,\"proof\":{\"type\":\"EXAMPLE\",\"value\":\"test-only-0123456789abcdef0\"},\"required_skills\":[\"patrol\"],\"task_description\":\"Find agents for patrol\",\"timestamp\":\"2026-12-29T00:00:00.000Z\"}",
+      "codec": "03",
+      "direction": "UL",
+      "encoded_bytes": 267,
+      "kind": "N-09",
+      "plain_bytes": 267,
+      "plain_nas_hex": "7e00670e010501092a01007b226167656e745f6964223a226469643a6578616d706c653a616c696365222c22646973636f766572795f73636f7065223a22696e7472615f706c6d6e222c226d61785f726573756c7473223a332c2270726f6f66223a7b2274797065223a224558414d504c45222c2276616c7565223a22746573742d6f6e6c792d3031323334353637383961626364656630227d2c2272657175697265645f736b696c6c73223a5b22706174726f6c225d2c227461736b5f6465736372697074696f6e223a2246696e64206167656e747320666f7220706174726f6c222c2274696d657374616d70223a22323032362d31322d32395430303a30303a30302e3030305a227d",
+      "tp_ud_hex": [
+        "0605043e823e8241031122334400037e00670e010501092a01007b226167656e745f6964223a226469643a6578616d706c653a616c696365222c22646973636f766572795f73636f7065223a22696e7472615f706c6d6e222c226d61785f726573756c7473223a332c2270726f6f66223a7b2274797065223a224558414d504c45222c2276616c7565223a22",
+        "0605043e823e824103112233440103746573742d6f6e6c792d3031323334353637383961626364656630227d2c2272657175697265645f736b696c6c73223a5b22706174726f6c225d2c227461736b5f6465736372697074696f6e223a2246696e64206167656e747320666f7220706174726f6c222c2274696d657374616d70223a22323032362d31322d32",
+        "0605043e823e824103112233440203395430303a30303a30302e3030305a227d"
+      ]
+    },
+    {
+      "arrival_indexes": [
+        1,
+        0
+      ],
+      "body_json": "{\"agent_id\":\"did:example:alice\",\"discovery_scope\":\"intra_plmn\",\"max_results\":3,\"proof\":{\"type\":\"EXAMPLE\",\"value\":\"test-only-0123456789abcdef0\"},\"required_skills\":[\"patrol\"],\"task_description\":\"Find agents for patrol\",\"timestamp\":\"2026-12-29T00:00:00.000Z\"}",
+      "codec": "82",
+      "direction": "UL",
+      "encoded_bytes": 232,
+      "kind": "N-09",
+      "plain_bytes": 267,
+      "plain_nas_hex": "7e00670e010501092a01007b226167656e745f6964223a226469643a6578616d706c653a616c696365222c22646973636f766572795f73636f7065223a22696e7472615f706c6d6e222c226d61785f726573756c7473223a332c2270726f6f66223a7b2274797065223a224558414d504c45222c2276616c7565223a22746573742d6f6e6c792d3031323334353637383961626364656630227d2c2272657175697265645f736b696c6c73223a5b22706174726f6c225d2c227461736b5f6465736372697074696f6e223a2246696e64206167656e747320666f7220706174726f6c222c2274696d657374616d70223a22323032362d31322d32395430303a30303a30302e3030305a227d",
+      "tp_ud_hex": [
+        "0605043e823e82418211223344000278da2ccfb14eeb3018c5f166b8c35d7886e88cc8416e0a857a632813480c0c08842c137fa9ac3ab6b1bf548daaf2ec8808e94c47bfe5ffbdd85d54ffaaff97d5e204b3a3c0da59285867151dcd903c29e35d4710b0ae74f14079d2a58b89a0e00267a3931f02040673d499cae8b940ad04528eb1873a81a7196f5fef9f",
+        "0605043e823e8241821122334401029e1fb71038183ffe3e4c859b18fcd4c865bbbabe59dfde6dcc6767a997380b64fa1a5d26abcbde795fa0de910ce7e8f121c0a6ecb5a5d26597d8c5008507176c3d3794ba8fb9fec302ec062a6c86048556b6eb66d936ede6454a35ef4a4af986f34f000000ffff3b8b55a9"
+      ]
+    },
+    {
+      "arrival_indexes": [
+        0
+      ],
+      "body_json": "{\"agent_id\":\"did:example:alice\",\"discovery_scope\":\"intra_plmn\",\"max_results\":3,\"proof\":{\"type\":\"EXAMPLE\",\"value\":\"test-only-0123456789abcdef0\"},\"required_skills\":[\"patrol\"],\"task_description\":\"Find agents for patrol\",\"timestamp\":\"2026-12-29T00:00:00.000Z\"}",
+      "codec": "83",
+      "direction": "UL",
+      "encoded_bytes": 107,
+      "kind": "N-09",
+      "plain_bytes": 267,
+      "plain_nas_hex": "7e00670e010501092a01007b226167656e745f6964223a226469643a6578616d706c653a616c696365222c22646973636f766572795f73636f7065223a22696e7472615f706c6d6e222c226d61785f726573756c7473223a332c2270726f6f66223a7b2274797065223a224558414d504c45222c2276616c7565223a22746573742d6f6e6c792d3031323334353637383961626364656630227d2c2272657175697265645f736b696c6c73223a5b22706174726f6c225d2c227461736b5f6465736372697074696f6e223a2246696e64206167656e747320666f7220706174726f6c222c2274696d657374616d70223a22323032362d31322d32395430303a30303a30302e3030305a227d",
+      "tp_ud_hex": [
+        "0605043e823e82418311223344000178f96b8332a3aa6348e7636465e4d46264c0c852a91589b90539a956893999c9a924b6978ce149a61ae654d70847df001f5790eb12734a412225a9c525baf9793995ba068646c626a666e616968949c929a96906a0528976ad2c43235d234bf48623200000ffff3b8b55a9"
+      ]
+    },
+    {
+      "arrival_indexes": [
+        0
+      ],
+      "body_json": "{\"result\":[]}",
+      "codec": "02",
+      "direction": "DL",
+      "encoded_bytes": 24,
+      "kind": "N-0A",
+      "plain_bytes": 24,
+      "plain_nas_hex": "7e00680e0012010a2a000d7b22726573756c74223a5b5d7d",
+      "tp_ud_hex": [
+        "0605043e823e8241021122334400017e00680e0012010a2a000d7b22726573756c74223a5b5d7d"
+      ]
+    },
+    {
+      "arrival_indexes": [
+        0
+      ],
+      "body_json": "",
+      "codec": "02",
+      "direction": "DL",
+      "encoded_bytes": 11,
+      "kind": "N-0B",
+      "plain_bytes": 11,
+      "plain_nas_hex": "7e00680e0005010b2a0407",
+      "tp_ud_hex": [
+        "0605043e823e8241021122334400017e00680e0005010b2a0407"
+      ]
+    },
+    {
+      "arrival_indexes": [
+        0
+      ],
+      "body_json": "",
+      "codec": "03",
+      "direction": "UL",
+      "encoded_bytes": 18,
+      "kind": "N-11",
+      "plain_bytes": 18,
+      "plain_nas_hex": "7e00670e000c01112a00000667726f757058",
+      "tp_ud_hex": [
+        "0605043e823e8241031122334400017e00670e000c01112a00000667726f757058"
+      ]
+    },
+    {
+      "arrival_indexes": [
+        0
+      ],
+      "body_json": "",
+      "codec": "02",
+      "direction": "DL",
+      "encoded_bytes": 9,
+      "kind": "N-05",
+      "plain_bytes": 9,
+      "plain_nas_hex": "7e00680e000301052a",
+      "tp_ud_hex": [
+        "0605043e823e8241021122334400017e00680e000301052a"
+      ]
+    }
+  ]
+}

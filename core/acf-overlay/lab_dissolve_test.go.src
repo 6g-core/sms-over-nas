@@ -1,0 +1,19 @@
+package service
+
+import "testing"
+
+func TestLabOwnerDissolve(t *testing.T) {
+	r := &groupRecord{State: groupConfigured, SourceSUPI: "owner", Version: 2}
+	if labCheck(nil, "owner", 2) != "NOT_FOUND" || labCheck(r, "member", 2) != "NOT_OWNER" || labCheck(r, "owner", 1) != "STALE" || labCheck(r, "owner", 2) != "START" {
+		t.Fatal("owner/version preconditions")
+	}
+	r.Finalizing = true
+	if labCheck(r, "owner", 2) != "BUSY" {
+		t.Fatal("in flight")
+	}
+	r.State = groupConfigurationFailed
+	r.FailureCause = labReason
+	if labCheck(r, "owner", 2) != "RETRY" || labCheck(r, "member", 2) != "NOT_OWNER" {
+		t.Fatal("retry")
+	}
+}
