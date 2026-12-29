@@ -4,6 +4,7 @@
 
 | 目标 | 必需依赖 | 是否需要非公开源码 |
 | --- | --- | --- |
+| Rust SRF 演示 | Rust、Cargo、flate2（zlib-rs 后端）、hex，测试另用 serde_json | 否 |
 | 阅读协议、分析样例 | 浏览器、JSON 阅读器 | 否 |
 | 运行 Python 编解码和离线测试 | Linux、Python ≥ 3.10，含 zlib、fcntl 等标准库 | 否 |
 | 模组发送和接收二进制短信 | 上述环境、ADB、已授权 AT 通道、实验 SIM 和支持 SMS over NAS 的网络 | 基础 PDU 路径无需 Agent SDK |
@@ -11,6 +12,10 @@
 | 构建 Android 客户端 | Bash、Python 3、JDK 21、Android SDK Platform 35 和 Build Tools 35.0.0 | 否，需自行提供实验参数和签名 |
 | 构建 Go 桥接服务 | Go 1.26.0、gRPC、Protobuf、free6gc-lib 和两个本地 Go 模块 | 需要定制 free6GC |
 | 联调双向业务 | 5G SA 实验网、SRF、NAS 编解码服务、IDM、ACF、CSF 及其配套网元 | 需要兼容的核心网部署 |
+
+## Rust 演示
+
+[core/srf-demo](core/srf-demo) 的运行依赖和测试依赖列在 [Cargo.toml](core/srf-demo/Cargo.toml)，具体版本由 [Cargo.lock](core/srf-demo/Cargo.lock) 锁定。编译时读取仓库中的 `core/bridge/sms_v3.dict`。无需安装 Go、外部 Agent SDK 或私有核心网。仅在运行跨语言测试时需要 Python。
 
 ## Python
 

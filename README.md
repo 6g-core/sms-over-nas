@@ -1,36 +1,70 @@
 # SMS over NAS
 
-在隔离的 5G 实验网中，用二进制短信双向传递应用定义的信令。端侧负责消息编码、压缩与分片，核心网的桥接服务负责确认、重组和分发。基带和 Android 仍按标准短信流程发送，应用没有直接注入空口 NAS PDU 的权限。
+通过 5G 控制面上的二进制短信，双向传输应用自定义消息。端侧把字节流压缩并分片，网侧识别 SMS、重组消息并返回响应。空口使用标准短信流程，应用可以定义内层消息格式。
 
-[协议设计与报文示例](docs/NAS-SMS-design.html) · [编码向量](docs/NAS-SMS-vectors.json) · [外部依赖与集成](DEPENDENCIES.md)
+**[Rust 独立演示](core/srf-demo) · [Python SDK](sdk/python) · [Android 客户端](android) · [协议设计](docs/NAS-SMS-design.html) · [依赖清单](DEPENDENCIES.md)**
 
-```text
-Python / Android                                    核心网
-应用请求 → 内层消息 → 压缩与分片 → 二进制 SMS → UL NAS Transport
-                                                     ↓
-                                         SRF → Go Bridge → IDM / ACF
-                                                     ↑          │
-应用回调 ← 按 MID 重组 ← 二进制 SMS ← DL NAS Transport ← 业务结果 ┘
+## 快速开始
+
+安装当前稳定版 Rust 和 Cargo 后运行以下命令。首次构建会下载公共依赖。演示完全在本机处理报文，无需手机、SIM、ACN 或私有核心网。
+
+```bash
+git clone https://github.com/6g-core/sms-over-nas.git
+cd sms-over-nas
+cargo run --locked --manifest-path core/srf-demo/Cargo.toml
 ```
 
-SRF 按外层 SMS 类型路由。桥接服务解析 CP、RP、TPDU 和 UDH，将重组后的内层消息交给对应服务。CP/RP 确认和应用层响应分开处理。端口 16002 承载分片消息，16001 用于实验探测及单条控制消息。
+默认发送 **267 字节**，拆成 3 片。示例故意让第 2 片先到，并重复第 0 片。输出中可看到以下过程，完整十六进制报文已省略。
 
-## 从哪里开始
+```text
+UL index=2 count=3
+UL index=0 count=3
+UL index=0 count=3
+UL index=1 count=3
+MESSAGE mid=11223344 codec=01 bytes=267
+...
+DELIVERED
+```
 
-| 目录 | 内容 | 可独立使用的范围 |
+`MESSAGE` 仅出现一次，表示重组完成。下行逐片收到 RP 确认后输出 `DELIVERED`。如需输入自定义报文或替换回送函数，请看 [Rust 使用说明](core/srf-demo/README.md)。
+
+## 消息路径
+
+```mermaid
+flowchart LR
+    A["Python SDK / Android"] -->|"编码、压缩、分片"| B["二进制 SMS"]
+    B -->|"UL NAS Transport"| C["SRF 识别 SMS"]
+    C --> D["解析 CP / RP · 重组"]
+    D -->|"完整字节流"| E["应用处理"]
+    E -->|"响应字节"| F["分片 · SMS-DELIVER"]
+    F -->|"DL NAS Transport"| A
+```
+
+**离线演示**由 Rust 在一个进程里执行 SMS 路由、桥接和回送。**实验网集成**由真实 SRF 将 SMS 交给 Go Bridge，后者解析 CP、RP、TPDU 与端口头，并按业务调用 IDM 或 ACF。两种实现共用分片格式和压缩字典。传输确认与应用响应分别处理。
+
+## 仓库导航
+
+| 目录 | 内容 | 使用条件 |
 | --- | --- | --- |
+| [core/srf-demo](core/srf-demo) | Rust 路由与传输示例、十六进制输入、端到端回送 | Rust 和 Cargo，使用公开依赖 |
 | [sdk/python](sdk/python) | 帧编码、PDU、重组、模组 AT 通道、Agent SDK 扩展 | Linux 下的编解码只用 Python 标准库 |
 | [android](android) | Java 客户端、收发窗口、设备发现、组网、记录和 Ping | 可独立构建未签名 APK |
 | [core/bridge](core/bridge) | Go 桥接、SMS 确认、分片处理、路由与回传 | 需要匹配的核心网 API 和 ACF 模块 |
 | [core/acf-overlay](core/acf-overlay) | ACF 解散组网扩展 | 以 Go overlay 叠加到外部 ACF 源码 |
-| [docs](docs) | 中文协议规格书、样例和编码向量 | 下载 HTML 后可离线浏览 |
+| [docs](docs) | 中文协议规格书、样例和编码向量 | [下载 HTML](https://raw.githubusercontent.com/6g-core/sms-over-nas/main/docs/NAS-SMS-design.html) 后用浏览器打开 |
 
-## 离线运行
+## 离线验证
 
 在干净的 Linux Python 3.10+ 环境，从仓库根目录运行。无需 SIM、ADB 或核心网，不会发送短信。
 
 ```bash
-PYTHONPATH=sdk/python/src python3 -m unittest discover -s sdk/python/tests -v
+# Rust 协议与状态机
+cargo test --locked --manifest-path core/srf-demo/Cargo.toml
+# Python 编码和重组
+export PYTHONPATH="$PWD/sdk/python/src"
+python3 -m unittest discover -s sdk/python/tests -v
+# Python 生成上行 PDU → Rust 重组并下发 → Python 解码校验
+python3 core/srf-demo/tests/python_interop.py -v
 ```
 
 ```python
@@ -44,9 +78,9 @@ for part in parts:
 assert unpack(parts[0][1], b"".join(p[8:] for p in parts)) == payload
 ```
 
-## 一片如何表示
+## 分片格式
 
-每条二进制短信的 TP-UD 最多 140 字节。端口 UDH 用 7 字节，应用分片头用 8 字节，每片剩余 **125 字节**。分片头多字节字段按网络字节序编码。
+目标端口 16002 承载分片消息。Go 版本另用 16001 处理探测与单条控制消息。每条二进制短信的 TP-UD 最多 140 字节。端口 UDH 用 7 字节，应用分片头用 8 字节，每片剩余 **125 字节**。分片头多字节字段按网络字节序编码。
 
 | 片内偏移（不含 UDH） | 字节数 | 内容 |
 | --- | ---: | --- |
